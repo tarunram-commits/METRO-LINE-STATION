@@ -1,0 +1,164 @@
+====================================================================
+METRO LINE STATION MANAGER - SAMPLE INPUTS & VERIFIED OUTPUTS
+====================================================================
+
+Default Initial Main Line (IDs 101-107):
+  101 Central Station  <->  102 City Market  <->  103 Railway Station
+  <-> 104 College Circle <-> 105 Tech Park <-> 106 Airport Terminal
+  <-> 107 Electronic City
+
+Default Initial Circular Ring Route (IDs 201-204):
+  201 Station A <-> 202 Station B <-> 203 Station C <-> 204 Station D <-> Station A
+
+--------------------------------------------------------------------
+1. SCENARIO A: ADD AT BEGINNING, ADD AT END, & INSERT AFTER STATION
+--------------------------------------------------------------------
+Input Sequence:
+  2 -> 1 -> 100 -> North Gate     (Add at beginning)
+  2 -> 2 -> 108 -> South Depot    (Add at end)
+  3 -> 103 -> 109 -> Bus Stand    (Insert after Railway Station)
+
+Verified Output:
+  --- Pointer Updates (Insert After 'Railway Station') ---
+    1. newNode(Bus Stand)->prev = target(Railway Station)
+    2. newNode(Bus Stand)->next = nextStation(College Circle)
+    3. target(Railway Station)->next = newNode(Bus Stand)
+    4. nextStation(College Circle)->prev = newNode(Bus Stand)
+  [Success] Station [109] 'Bus Stand' inserted after [103] 'Railway Station'.
+
+--------------------------------------------------------------------
+2. SCENARIO C: FORWARD TRAVERSAL
+--------------------------------------------------------------------
+Input:
+  6
+
+Verified Output:
+  --- Forward Traversal (Start Terminal -> End Terminal) ---
+    NULL <- [100: North Gate | OPEN] <-> [101: Central Station | OPEN] <->
+    [102: City Market | OPEN] <-> [103: Railway Station | OPEN] <->
+    [109: Bus Stand | OPEN] <-> [104: College Circle | OPEN] <->
+    [105: Tech Park | OPEN] <-> [106: Airport Terminal | OPEN] <->
+    [107: Electronic City | OPEN] <-> [108: South Depot | OPEN] -> NULL
+
+--------------------------------------------------------------------
+3. SCENARIO D: BACKWARD TRAVERSAL
+--------------------------------------------------------------------
+Input:
+  7
+
+Verified Output:
+  --- Backward Traversal (End Terminal -> Start Terminal) ---
+    NULL <- [108: South Depot | OPEN] <-> [107: Electronic City | OPEN] <->
+    [106: Airport Terminal | OPEN] <-> [105: Tech Park | OPEN] <->
+    [104: College Circle | OPEN] <-> [109: Bus Stand | OPEN] <->
+    [103: Railway Station | OPEN] <-> [102: City Market | OPEN] <->
+    [101: Central Station | OPEN] <-> [100: North Gate | OPEN] -> NULL
+
+--------------------------------------------------------------------
+4. SEARCHING STATIONS (BY ID, BY NAME, AND NONEXISTENT)
+--------------------------------------------------------------------
+Input:  5 -> 1 -> 109
+Output: [Found] Station ID: 109 | Name: Bus Stand | Status: OPEN
+        Prev Station: Railway Station | Next Station: College Circle
+
+Input:  5 -> 2 -> College Circle
+Output: [Found] Station ID: 104 | Name: College Circle | Status: OPEN
+        Prev Station: Bus Stand | Next Station: Tech Park
+
+Input:  5 -> 1 -> 999
+Output: [Not Found] No station with ID 999 exists on the metro line.
+
+--------------------------------------------------------------------
+5. SCENARIO E: MAINTENANCE (CLOSE & REOPEN WITHOUT DELETING)
+--------------------------------------------------------------------
+Input:  8 -> 104
+Output:
+  [Success] Station [104] 'College Circle' status changed to CLOSED (Under Maintenance).
+            (Node remains in the doubly linked list; prev/next links unchanged.)
+
+Input:  1
+Output line for 104:
+  104   College Circle       CLOSED (Under Maintenance) Bus Stand         Tech Park
+  Total: 10 station(s) | Open: 9 | Closed (Maintenance): 1
+
+Input:  9 -> 104
+Output:
+  [Success] Station [104] 'College Circle' status changed to OPEN.
+            (Node remains in the doubly linked list; prev/next links unchanged.)
+
+--------------------------------------------------------------------
+6. SCENARIO B: PHYSICAL DELETION OF A STATION
+--------------------------------------------------------------------
+Input:  4 -> 104
+Verified Output:
+  --- Pointer Updates (Delete 'College Circle') ---
+    1. prevStation(Bus Stand)->next = nextStation(Tech Park)
+    2. nextStation(Tech Park)->prev = prevStation(Bus Stand)
+    -> Releasing memory for station [104] 'College Circle' using free().
+  [Success] Station [104] 'College Circle' permanently removed from the metro line.
+
+Input:  10
+Output:
+  Total Stations : 9
+  Open Stations  : 9
+  Closed Stations: 0
+
+--------------------------------------------------------------------
+7. SCENARIO F: CIRCULAR METRO LINE OPERATIONS
+--------------------------------------------------------------------
+Input:  11 -> 4   (Forward / Clockwise)
+Verified Output:
+  --- Circular Route: Forward / Clockwise Traversal ---
+    Station A [201 | OPEN] -> Station B [202 | OPEN] -> Station C [203 | OPEN] -> Station D [204 | OPEN] -> Station A (back to start!)
+    Ring check: last(Station D)->next == head(Station A) | head(Station A)->prev == last(Station D)
+
+Input:  5   (Backward / Anti-Clockwise)
+Verified Output:
+  --- Circular Route: Backward / Anti-Clockwise Traversal ---
+    Station D [204 | OPEN] -> Station C [203 | OPEN] -> Station B [202 | OPEN] -> Station A [201 | OPEN] -> Station D (back to last station!)
+
+Input:  2 -> 205 -> Station E
+Output:
+  [Success] Station [205] 'Station E' added to the circular metro ring.
+
+Input:  3 -> 201   (Delete head of circular ring)
+Output:
+  --- Circular Pointer Updates (Delete 'Station A') ---
+    1. prevStation(Station E)->next = nextStation(Station B)
+    2. nextStation(Station B)->prev = prevStation(Station E)
+    3. Deleted node was head; head updated to Station B.
+    -> Releasing memory for station [201] 'Station A' using free().
+  [Success] Station [201] 'Station A' removed from the circular metro ring.
+
+Input:  1 -> 2   (Convert main linear metro line into circular ring)
+Output:
+  [Success] Main metro line converted into a circular ring line (9 stations).
+  Ring check: last(South Depot)->next == head(North Gate) | head(North Gate)->prev == last(South Depot)
+
+--------------------------------------------------------------------
+8. INVALID INPUT & ERROR HANDLING EXAMPLES
+--------------------------------------------------------------------
+Input:  abc
+Output: [Error] Invalid menu input. Please enter a number between 1 and 13.
+
+Input:  99
+Output: [Error] Invalid choice 99. Please select an option from 1 to 13.
+
+Input:  2 -> 2 -> 101 -> Duplicate ID Test
+Output: [Error] Duplicate station ID 101 already exists on the metro line.
+
+Input:  2 -> 2 -> 500 -> central station
+Output: [Error] Duplicate station name 'central station' already exists on the metro line.
+
+Input:  2 -> 2 -> -3
+Output: [Error] Invalid station ID. Please enter a positive integer.
+
+Input:  2 -> 2 -> 501 -> "   "
+Output: [Error] Station name cannot be empty.
+
+Input:  3 -> 999
+Output: [Error] Station ID 999 does not exist on the metro line.
+
+Input:  4 -> 999
+Output: [Error] Station ID 999 not found on the metro line. Deletion cancelled.
+====================================================================
